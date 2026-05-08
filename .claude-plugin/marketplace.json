@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "candidates-hn-local",
+  "description": "Local marketplace hosting the candidates-hn plugin (HN whoishiring → CSV).",
+  "owner": {
+    "name": "gpweins",
+    "email": "gpweins@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "candidates-hn",
+      "description": "Pull candidate profiles from Hacker News whoishiring threads ('Who wants to be hired?' and 'Freelancer? Seeking freelancer?') into a structured CSV, with optional natural-language filtering.",
+      "source": "./candidates-hn",
+      "category": "productivity"
+    }
+  ]
+}

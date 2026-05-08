@@ -10,25 +10,43 @@ Supports optional natural-language filtering — say "Berlin, remote, Python" or
 
 ## Install
 
-### Local install (recommended)
+The plugin ships with a Claude Code marketplace manifest at the repo root, so the install is a two-command flow inside Claude Code.
 
-Symlink the plugin folder into your Claude Code plugins directory:
+### From GitHub (recommended)
 
-```bash
-ln -s "$(pwd)/candidates-hn" ~/.claude/plugins/candidates-hn
+In any Claude Code session:
+
+```
+/plugin marketplace add gpweins/recruiter-hn
+/plugin install candidates-hn@candidates-hn-local
 ```
 
-Then restart Claude Code. The plugin is now available in any session.
+Then **fully restart Claude Code**. (A reload of the running session isn't enough — plugins are loaded at startup.)
+
+### From a local clone
+
+If you have the repo cloned to `~/code/recruiter-hn`:
+
+```
+/plugin marketplace add ~/code/recruiter-hn
+/plugin install candidates-hn@candidates-hn-local
+```
 
 ### Verify
 
-In Claude Code, type:
+In a fresh Claude Code session (in any directory — the CSV lands in your cwd), type:
 
 ```
 /candidates-hn
 ```
 
-If installed correctly, this fetches the latest "Who wants to be hired?" thread and writes a CSV in your current working directory.
+You should see the slash command in autocomplete. Running it fetches the latest "Who wants to be hired?" thread and writes a CSV.
+
+### Troubleshooting
+
+- **`/plugin` isn't recognized.** You're on an older Claude Code version that predates the marketplace flow. Update Claude Code, or fall back to running `python3 candidates-hn/skills/candidates-hn/scripts/fetch_hiring.py` directly — it works standalone with no Claude Code at all.
+- **`/candidates-hn` doesn't autocomplete after install.** You skipped the full restart — quit Claude Code completely and reopen.
+- **Python errors on first run.** Confirm `python3 --version` is 3.9 or newer; the scripts are stdlib-only with no pip installs.
 
 ## Usage
 
