@@ -146,6 +146,8 @@ def normalize_remote(v):
         return None
     s = v.lower()
     if re.search(r"\b(yes|y|sure|definitely|preferred|only|absolutely)\b", s):
+        # Both yes-like and no-like words present (e.g. "yes for X, no for Y") —
+        # don't try to normalize, return the raw value.
         if re.search(r"\bno\b", s):
             return v.strip()
         return "yes" if "preferred" not in s else "preferred"
