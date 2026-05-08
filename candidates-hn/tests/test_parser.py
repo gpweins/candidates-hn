@@ -152,5 +152,28 @@ class TestParseComment(unittest.TestCase):
                              f"comment {cid}: name should never be inferred")
 
 
+class TestIsSeekingWork(unittest.TestCase):
+    def test_explicit_seeking_work_label(self):
+        self.assertTrue(hn_parser.is_seeking_work("SEEKING WORK\nLocation: Berlin"))
+
+    def test_lowercase_variant(self):
+        self.assertTrue(hn_parser.is_seeking_work("seeking work\nLocation: Berlin"))
+
+    def test_seeking_freelancer_excluded(self):
+        self.assertFalse(hn_parser.is_seeking_work(
+            "SEEKING FREELANCER\nWe need a Rails dev"))
+
+    def test_label_must_be_near_top(self):
+        # Ignore the words if buried 500+ chars into the body — that's just prose.
+        body = "Lorem ipsum " * 100 + "\nSEEKING WORK"
+        self.assertFalse(hn_parser.is_seeking_work(body))
+
+    def test_unlabeled_returns_false(self):
+        # If neither label is present, we conservatively exclude — the freelancer
+        # thread expects an explicit label.
+        self.assertFalse(hn_parser.is_seeking_work(
+            "Location: Paris\nRemote: Yes\nTechnologies: Rust"))
+
+
 if __name__ == "__main__":
     unittest.main()

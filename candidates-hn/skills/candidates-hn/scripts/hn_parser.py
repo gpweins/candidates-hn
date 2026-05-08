@@ -300,3 +300,19 @@ def parse_comment(item):
 CSV_COLUMNS = ["hn_username", "name", "location", "remote", "willing_to_relocate",
                "years_experience", "skills", "compensation", "email", "github",
                "linkedin", "website", "resume", "hn_comment_url", "confidence", "notes"]
+
+
+def is_seeking_work(text):
+    """True if the comment is on the SEEKING WORK side of the freelancer thread.
+
+    Convention: freelancer-thread comments lead with either 'SEEKING WORK' or
+    'SEEKING FREELANCER' as a label (often bolded, but our HTML-to-text strip
+    has already removed markup). We accept the label only if it appears within
+    the first 200 chars — buried mentions are prose, not labels.
+    """
+    if not text:
+        return False
+    head = text[:200].lower()
+    if "seeking freelancer" in head:
+        return False
+    return "seeking work" in head
