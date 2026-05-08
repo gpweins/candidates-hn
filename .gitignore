@@ -5,3 +5,7 @@ __pycache__/
 
 # Legacy prototype output (kept on disk for reference; not committed).
 candidates_may2026.csv
+
+# Release artifacts.
+*.tgz
+*.tar.gz

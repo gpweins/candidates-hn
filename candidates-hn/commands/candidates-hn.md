@@ -1,6 +1,6 @@
 ---
 description: Pull HN candidates seeking work — latest or specified month, optional filters
-argument-hint: "[month YYYY-MM] [freelancer] [filter terms...]"
+argument-hint: "[YYYY-MM] [freelancer] [filter terms...]"
 ---
 
 Use the `candidates-hn` skill to fulfill this request.
