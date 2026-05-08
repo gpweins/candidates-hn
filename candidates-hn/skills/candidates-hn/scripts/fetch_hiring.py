@@ -4,12 +4,10 @@
 
 import argparse
 import csv
-import datetime as _dt
 import json
 import os
 import re
 import sys
-import urllib.parse
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -38,6 +36,11 @@ def fetch_json(url_or_id):
         return json.load(r)
 
 
+_MONTHS = {m: i for i, m in enumerate(
+    ["January", "February", "March", "April", "May", "June",
+     "July", "August", "September", "October", "November", "December"], 1)}
+
+
 def find_latest_story_id(algolia_response, target_month=None):
     """Return (story_id, 'YYYY-MM' label).
 
@@ -54,9 +57,8 @@ def find_latest_story_id(algolia_response, target_month=None):
         m = re.search(r"\((\w+)\s+(\d{4})\)", title)
         if not m:
             continue
-        try:
-            month_num = _dt.datetime.strptime(m.group(1), "%B").month
-        except ValueError:
+        month_num = _MONTHS.get(m.group(1))
+        if month_num is None:
             continue
         label = f"{m.group(2)}-{month_num:02d}"
         candidates.append((label, h["objectID"], h["created_at"]))
@@ -74,6 +76,8 @@ def find_latest_story_id(algolia_response, target_month=None):
 
 def discover_story(month=None):
     algolia = fetch_json(ALGOLIA)
+    if not algolia:
+        raise LookupError("Algolia search returned no data.")
     return find_latest_story_id(algolia, target_month=month)
 
 
@@ -83,6 +87,8 @@ def default_out_path(directory, month_label):
 
 def run(story_id, out_path, max_workers=24, log=sys.stderr):
     story = fetch_json(story_id)
+    if not story:
+        raise LookupError(f"Story {story_id} returned no data (deleted or missing).")
     kids = story.get("kids") or []
     print(f"Story: {story.get('title')}", file=log)
     print(f"Top-level comments to fetch: {len(kids)}", file=log)

@@ -4,6 +4,7 @@ import io
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -64,12 +65,12 @@ class TestFindLatestStoryId(unittest.TestCase):
 class TestEndToEnd(unittest.TestCase):
     def test_writes_csv_with_expected_columns(self):
         fake = fake_fetch_factory()
-        out_path = pathlib.Path("/tmp/candidates_hiring_test.csv")
-        if out_path.exists():
-            out_path.unlink()
-        with mock.patch.object(fetch_hiring, "fetch_json", side_effect=fake):
-            fetch_hiring.run(story_id=47975570, out_path=str(out_path))
-        rows = list(csv.DictReader(out_path.open()))
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = pathlib.Path(tmp) / "candidates.csv"
+            with mock.patch.object(fetch_hiring, "fetch_json", side_effect=fake):
+                fetch_hiring.run(story_id=47975570, out_path=str(out_path))
+            with out_path.open() as f:
+                rows = list(csv.DictReader(f))
         self.assertGreater(len(rows), 0)
         self.assertIn("hn_username", rows[0])
         self.assertIn("hn_comment_url", rows[0])
