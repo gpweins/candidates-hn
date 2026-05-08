@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Legacy prototype output (kept on disk for reference; not committed).
+candidates_may2026.csv

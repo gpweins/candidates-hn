@@ -1,0 +1,11 @@
+{
+  "name": "candidates-hn",
+  "description": "Pull candidate profiles from Hacker News whoishiring threads ('Who wants to be hired?' and 'Freelancer? Seeking freelancer?') into a structured CSV, with optional natural-language filtering.",
+  "version": "0.1.0",
+  "author": {
+    "name": "gpweins",
+    "email": "gpweins@gmail.com"
+  },
+  "keywords": ["hacker-news", "recruiting", "csv", "talent-search"],
+  "license": "MIT"
+}
