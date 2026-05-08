@@ -4,7 +4,7 @@ __pycache__/
 .DS_Store
 
 # Legacy prototype output (kept on disk for reference; not committed).
-candidates_may2026.csv
+candidates*.csv
 
 # Release artifacts.
 *.tgz
