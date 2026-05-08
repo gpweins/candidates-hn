@@ -13,6 +13,9 @@ EMAIL_OBFUSCATED_RE = re.compile(
     r"([A-Za-z0-9.\-]+)\s*(?:\[dot\]|\(dot\)|\sdot\s|\.)\s*([A-Za-z]{2,})",
     re.IGNORECASE,
 )
+LINE_LABEL_RE = re.compile(
+    r"^\s*[*_-]*\s*([A-Za-z/é][A-Za-zé /\-]{1,40}?)\s*[*_-]*\s*[:\-–—]\s*(.*)$"
+)
 
 
 def html_to_text(s):
@@ -55,9 +58,6 @@ FIELD_PATTERNS = {
 def extract_fields(text):
     """Return dict of canonical-label -> raw value found in the comment body."""
     out = {}
-    line_label_re = re.compile(
-        r"^\s*[*_-]*\s*([A-Za-z/é][A-Za-zé /\-]{1,40}?)\s*[*_-]*\s*[:\-–—]\s*(.*)$"
-    )
     lines = text.split("\n")
     current_canonical = None
     current_value = []
@@ -69,7 +69,7 @@ def extract_fields(text):
                 out[current_canonical] = v
 
     for raw in lines:
-        m = line_label_re.match(raw)
+        m = LINE_LABEL_RE.match(raw)
         canonical = None
         if m:
             label = m.group(1).strip().lower()
@@ -146,7 +146,7 @@ def normalize_remote(v):
         return None
     s = v.lower()
     if re.search(r"\b(yes|y|sure|definitely|preferred|only|absolutely)\b", s):
-        if "no" in re.findall(r"\bno\b", s):
+        if re.search(r"\bno\b", s):
             return v.strip()
         return "yes" if "preferred" not in s else "preferred"
     if re.search(r"\bno\b", s) and "remote" not in s.replace("remote", "", 1):
@@ -221,7 +221,7 @@ def confidence(fields, text):
 def split_skills(skills_raw):
     """Turn a Technologies-field value into a clean ;-delimited skills list."""
     if not skills_raw:
-        return "unavailable"
+        return None
     cleaned = re.sub(
         r"\b(Frontend|Front-end|Backend|Back-end|Full[- ]?stack|"
         r"Languages|Databases|Database|"
@@ -234,7 +234,7 @@ def split_skills(skills_raw):
     parts = re.split(r"[,;|]| and ", cleaned)
     skills = [p.strip(" .•-*\t") for p in parts if p.strip(" .•-*\t")]
     skills = [s for s in skills if 1 < len(s) < 60]
-    return ";".join(skills) if skills else "unavailable"
+    return ";".join(skills) if skills else None
 
 
 def parse_comment(item):
@@ -284,7 +284,7 @@ def parse_comment(item):
         "remote": remote or "unavailable",
         "willing_to_relocate": relocate or "unavailable",
         "years_experience": years or "unavailable",
-        "skills": split_skills(fields.get("technologies")),
+        "skills": split_skills(fields.get("technologies")) or "unavailable",
         "compensation": comp or "unavailable",
         "email": email or "unavailable",
         "github": github or "unavailable",
